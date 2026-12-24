@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { FloorPlan } from "./floor-plan";
 
 export function SettleIn() {
-  const [selected, setSelected] = useState<AmenityId>("sockets");
+  const [selected, setSelected] = useState<AmenityId>("wifi");
 
   return (
     <section
