@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import { formatPrice, getFeaturedItems, getMenu, isSoldOut, menuItemCount } from "@/shared/menu";
-import { getOpeningStatus } from "@/shared/opening-hours";
+import { faq } from "@content/faq";
+import { allergyNote, hours as siteHours } from "@content/site";
+import { formatHour, getOpeningStatus } from "@/shared/opening-hours";
 
 const hours = { opensAt: 7, closesAt: 20 };
 
@@ -49,4 +51,26 @@ test("sold out lasts for one day in Cambodia, not UTC", () => {
   expect(isSoldOut(item, new Date("2026-12-23T17:00:00Z"))).toBe(true);
   expect(isSoldOut(item, new Date("2026-12-24T17:00:00Z"))).toBe(false);
   expect(isSoldOut({}, new Date())).toBe(false);
+});
+
+test("FAQ answers agree with the hours, the menu and the allergy note", async () => {
+  const answers = new Map(faq.flatMap((group) => group.questions).map((q) => [q.question, q.answer]));
+  expect(answers.size).toBe(14);
+
+  expect(answers.get("When are you open?")).toContain(
+    `from ${formatHour(siteHours.opensAt)} to ${formatHour(siteHours.closesAt)}`,
+  );
+
+  const menu = await getMenu();
+  const signature = menu.flatMap(({ items }) => items).find((item) => item.slug === "cozy-bun");
+  expect(answers.get("What is your signature item?")).toContain(formatPrice(signature?.priceCents ?? 0));
+
+  const drinks = menu.filter(({ slug }) => slug !== "buns-and-pastries").flatMap(({ items }) => items);
+  const milkFree = answers.get("Do you have drinks without milk?");
+  for (const { name, allergens } of drinks) {
+    expect(milkFree?.includes(name), name).toBe(!allergens.includes("milk"));
+  }
+
+  const kitchen = allergyNote.slice(0, allergyNote.indexOf("."));
+  expect(answers.get("I have a food allergy. What can I have?")).toContain(kitchen);
 });
