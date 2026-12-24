@@ -23,7 +23,11 @@ export function Visit() {
           <dt className="text-muted">Area</dt>
           <dd>{contact.area}</dd>
           <dt className="text-muted">Email</dt>
-          <dd>{contact.email}</dd>
+          <dd className="min-w-0 wrap-anywhere">
+            <a href={`mailto:${contact.email}`} className="text-link">
+              {contact.email}
+            </a>
+          </dd>
         </dl>
         <ButtonLink href={contact.mapUrl} variant="green" className="md:self-start">
           Open the map

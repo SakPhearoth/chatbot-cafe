@@ -23,6 +23,17 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 300ms,
+      content-visibility 300ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
   }
   body {
     @apply bg-milk font-sans text-ink;
@@ -41,6 +52,7 @@
     *,
     ::before,
     ::after,
+    ::details-content,
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {

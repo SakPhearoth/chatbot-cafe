@@ -1,5 +1,5 @@
 type MessageProps = {
-  as?: "h1" | "h3";
+  as?: "h1" | "h2" | "h3";
   title: string;
   text: string;
   children?: React.ReactNode;

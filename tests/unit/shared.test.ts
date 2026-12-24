@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatPrice, getFeaturedItems, menuItemCount } from "@/shared/menu";
+import { formatPrice, getFeaturedItems, getMenu, isSoldOut, menuItemCount } from "@/shared/menu";
 import { getOpeningStatus } from "@/shared/opening-hours";
 
 const hours = { opensAt: 7, closesAt: 20 };
@@ -31,4 +31,22 @@ test("the menu has 24 items and features six, signature bun first", async () => 
     "butter-croissant",
     "passion-fruit-soda",
   ]);
+});
+
+test("every item appears once on the menu page, in four categories", async () => {
+  const menu = await getMenu();
+  expect(menu.map(({ name, items }) => [name, items.length])).toEqual([
+    ["Coffee", 7],
+    ["Tea", 5],
+    ["Other drinks", 5],
+    ["Buns and pastries", 7],
+  ]);
+});
+
+test("sold out lasts for one day in Cambodia, not UTC", () => {
+  const item = { soldOutOn: "2026-12-24" };
+  expect(isSoldOut(item, new Date("2026-12-23T16:59:59Z"))).toBe(false);
+  expect(isSoldOut(item, new Date("2026-12-23T17:00:00Z"))).toBe(true);
+  expect(isSoldOut(item, new Date("2026-12-24T17:00:00Z"))).toBe(false);
+  expect(isSoldOut({}, new Date())).toBe(false);
 });

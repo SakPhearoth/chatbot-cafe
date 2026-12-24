@@ -16,8 +16,11 @@ export const hours = { opensAt: 7, closesAt: 20 };
 export const contact = {
   area: "Phnom Penh, Cambodia", // PLACEHOLDER
   mapUrl: "https://www.google.com/maps/search/Phnom+Penh", // PLACEHOLDER: opens the city, not an address
-  email: "owner123@gmail.com", // PLACEHOLDER: check that you own this address before going public
+  email: "sakphearothkhin@gmail.com",
 };
+
+export const allergyNote =
+  "Our kitchen handles wheat, milk, egg, soy, nuts and coconut. If you have an allergy, please ask our staff before you order.";
 
 export type AmenityId = "wifi" | "sockets" | "workspace" | "toilet";
 

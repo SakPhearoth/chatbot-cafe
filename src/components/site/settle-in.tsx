@@ -18,7 +18,7 @@ export function SettleIn() {
       <figure className="reveal lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
         <FloorPlan highlight={selected} />
         <figcaption className="mt-3 text-base text-muted">
-          Example layout for a fictional café. Choose an amenity to see where it is.
+          Choose an amenity to see where it is.
         </figcaption>
       </figure>
       <div className="reveal -mx-2 flex flex-col gap-1 lg:mr-0 lg:-ml-4.5">

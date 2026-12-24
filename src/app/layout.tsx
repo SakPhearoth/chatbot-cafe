@@ -7,7 +7,7 @@ const caprasimo = Caprasimo({ weight: "400", subsets: ["latin"], variable: "--fo
 const kantumruy = Kantumruy_Pro({ subsets: ["latin"], variable: "--font-kantumruy" });
 
 export const metadata: Metadata = {
-  title: { default: `${site.name}, Phnom Penh (demo)`, template: `%s | ${site.name}` },
+  title: { default: `${site.name}, Phnom Penh`, template: `%s | ${site.name}` },
   description: `${site.intro} ${site.demoNotice}`,
 };
 
