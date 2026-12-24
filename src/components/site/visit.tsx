@@ -1,0 +1,43 @@
+import Image from "next/image";
+import { contact, hours } from "@content/site";
+import { ButtonLink } from "@/components/ui/button-link";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { formatHour } from "@/shared/opening-hours";
+
+export function Visit() {
+  return (
+    <section
+      id="visit"
+      aria-labelledby="visit-heading"
+      className="page-gutter grid items-center gap-x-18 gap-y-7 py-14 md:py-28 lg:grid-cols-[1fr_1.4fr]"
+    >
+      <div className="reveal flex flex-col gap-5 md:gap-7">
+        <SectionHeading id="visit-heading">Come by</SectionHeading>
+        <div>
+          <p className="font-display text-[34px] leading-[1.15] text-crust md:text-[40px]">
+            {formatHour(hours.opensAt)} to {formatHour(hours.closesAt)}
+          </p>
+          <p className="mt-1.5 text-lg leading-normal">Every day, Monday to Sunday</p>
+        </div>
+        <dl className="grid grid-cols-[72px_1fr] gap-x-5 gap-y-3.5 text-[17px] leading-normal md:text-lg">
+          <dt className="text-muted">Area</dt>
+          <dd>{contact.area}</dd>
+          <dt className="text-muted">Email</dt>
+          <dd>{contact.email}</dd>
+        </dl>
+        <ButtonLink href={contact.mapUrl} variant="green" className="md:self-start">
+          Open the map
+        </ButtonLink>
+      </div>
+      <div className="reveal relative h-65 overflow-hidden rounded-photo md:h-120">
+        <Image
+          src="/images/window-bar.jpg"
+          alt="A customer working on a laptop at the window bar, green shutters open to a leafy street"
+          fill
+          sizes="(min-width: 1024px) 660px, 100vw"
+          className="object-cover object-[50%_40%]"
+        />
+      </div>
+    </section>
+  );
+}
