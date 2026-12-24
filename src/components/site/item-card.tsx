@@ -1,25 +1,44 @@
 import Image from "next/image";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { formatPrice, type MenuItem } from "@/shared/menu";
 
-/** Photo card. On phones, every card except a large one becomes a compact row. */
-export function ItemCard({ item, large = false }: { item: MenuItem; large?: boolean }) {
+// Shown until an item has a photo.
+const drawings: Record<string, { icon: IconName; colors: string }> = {
+  coffee: { icon: "menu", colors: "bg-rosewood text-custard" },
+  tea: { icon: "tea", colors: "bg-shutter text-milk" },
+  "other-drinks": { icon: "glass", colors: "bg-crust text-milk" },
+  "buns-and-pastries": { icon: "bun", colors: "bg-custard text-rosewood" },
+};
+
+export function ItemCard({
+  item,
+  large = false,
+  imagePosition = "",
+}: {
+  item: MenuItem;
+  large?: boolean;
+  imagePosition?: string;
+}) {
+  const drawing = drawings[item.category];
   return (
-    <article
-      className={
-        large ? "flex flex-col gap-3.5" : "grid grid-cols-[104px_minmax(0,1fr)] items-center gap-4 md:flex md:flex-col md:items-stretch md:gap-3.5"
-      }
-    >
+    <article className="flex flex-col gap-3.5">
       <div
-        className={`relative overflow-hidden rounded-photo bg-line ${large ? "h-62.5 md:h-110" : "size-26 md:h-62.5 md:w-full"}`}
+        className={`relative overflow-hidden rounded-photo bg-line ${large ? "h-62.5 md:h-110" : "h-50 md:h-62.5"}`}
       >
-        {item.image && (
+        {item.image ? (
           <Image
             src={item.image}
             alt=""
             fill
-            sizes={large ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 50vw, 104px"}
-            className={`object-cover ${large ? "object-[70%_78%] md:object-[62%_75%]" : ""}`}
+            sizes={large ? "(min-width: 768px) 66vw, 100vw" : "280px"}
+            className={`object-cover ${imagePosition}`}
           />
+        ) : (
+          drawing && (
+            <div className={`grid h-full place-items-center ${drawing.colors}`}>
+              <Icon name={drawing.icon} className="size-24 stroke-1" />
+            </div>
+          )
         )}
       </div>
       <div className="flex flex-col gap-1 md:gap-2">

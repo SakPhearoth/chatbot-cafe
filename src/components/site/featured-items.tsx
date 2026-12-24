@@ -2,22 +2,20 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Message } from "@/components/ui/message";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getFeaturedItems, menuItemCount, type MenuItem } from "@/shared/menu";
+import { getFeaturedItems, getMenu, menuItemCount, type MenuItem } from "@/shared/menu";
 import { ItemCard } from "./item-card";
+import { MenuSlider } from "./menu-slider";
 
-const grid = "grid gap-6 md:grid-cols-12 md:gap-x-7 md:gap-y-10";
-
-// Laptop: the first card is widest, the second fills its row, the rest sit four to a row.
-function columns(index: number) {
-  if (index === 0) return "md:col-span-8";
-  if (index === 1) return "md:col-span-4 md:[&_article>div:first-child]:h-110";
-  return "md:col-span-6 lg:col-span-3";
-}
+const grid = "grid gap-6 md:grid-cols-[2fr_1fr] md:gap-x-7";
 
 export async function FeaturedItems() {
   let items: MenuItem[];
+  let sliderItems: MenuItem[];
   try {
     items = await getFeaturedItems();
+    // The whole menu, with the other featured items first.
+    const menu = (await getMenu()).flatMap((category) => category.items);
+    sliderItems = [...new Set([...items.slice(2), ...menu])];
   } catch (error) {
     console.error("Featured items failed to load", error);
     return (
@@ -47,12 +45,23 @@ export async function FeaturedItems() {
       }
     >
       <ul className={grid}>
-        {items.map((item, index) => (
-          <li key={item.slug} className={`reveal ${columns(index)}`}>
-            <ItemCard item={item} large={index === 0} />
+        {items.slice(0, 2).map((item, index) => (
+          <li key={item.slug} className="reveal">
+            <ItemCard
+              item={item}
+              large
+              imagePosition={index === 0 ? "object-[70%_78%] md:object-[62%_75%]" : undefined}
+            />
           </li>
         ))}
       </ul>
+      <MenuSlider>
+        {sliderItems.map((item) => (
+          <li key={item.slug} className="w-55 flex-none md:w-70">
+            <ItemCard item={item} imagePosition={item === items[0] ? "object-[76%_50%]" : undefined} />
+          </li>
+        ))}
+      </MenuSlider>
       <ButtonLink href="/menu" variant="green" className="md:hidden">
         {linkText}
       </ButtonLink>
@@ -67,12 +76,9 @@ export function FeaturedItemsLoading() {
         Loading featured items
       </p>
       <div aria-hidden="true" className={grid}>
-        {Array.from({ length: 6 }, (_, index) => (
-          <div
-            key={index}
-            className={`animate-pulse rounded-photo bg-line ${columns(index)} ${index === 0 ? "h-62.5" : "h-26"} ${index < 2 ? "md:h-110" : "md:h-62.5"}`}
-          />
-        ))}
+        <div className="h-62.5 animate-pulse rounded-photo bg-line md:h-110" />
+        <div className="h-62.5 animate-pulse rounded-photo bg-line md:h-110" />
+        <div className="h-50 animate-pulse rounded-photo bg-line md:col-span-2 md:h-62.5" />
       </div>
     </Section>
   );
