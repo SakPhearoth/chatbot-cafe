@@ -15,13 +15,13 @@ export function apiError(code: keyof typeof statuses, message: string, fields?: 
 }
 
 /** Wraps an endpoint: refuses changes sent by other websites, and keeps the details of a failure in the private log. */
-export function endpoint(handler: (request: Request) => Promise<Response>) {
-  return async (request: Request): Promise<Response> => {
+export function endpoint<Rest extends unknown[]>(handler: (request: Request, ...rest: Rest) => Promise<Response>) {
+  return async (request: Request, ...rest: Rest): Promise<Response> => {
     try {
       if (request.method !== "GET" && !isFromThisSite(request)) {
         return apiError("not_allowed", "This request came from another website.");
       }
-      return await handler(request);
+      return await handler(request, ...rest);
     } catch (error) {
       console.error(error);
       return apiError("server_error", "Something went wrong on our side. Please try again.");

@@ -2,6 +2,9 @@ import "server-only";
 import { type CookieMethodsServer, createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { apiError, endpoint } from "@/server/api";
 import { env } from "@/server/env";
 
 /** Connects to Supabase as the person whose sign-in cookies these are, so the database's own rules apply to them. */
@@ -46,4 +49,26 @@ export async function checkManager(supabase: SupabaseClient): Promise<ManagerChe
 /** True when Supabase said no. False when it couldn't answer, which says nothing about the person. */
 export function isRefusal({ status = 0 }: { status?: number }): boolean {
   return status >= 400 && status < 500 && status !== 429;
+}
+
+/** For manager pages: sends anyone else to the sign-in page. Asks Supabase once per page view. */
+export const requireManager = cache(async (): Promise<{ supabase: SupabaseClient; email: string }> => {
+  const supabase = await connectAsVisitor();
+  const manager = await checkManager(supabase);
+  if (!manager.ok) redirect("/manager/sign-in");
+  return { supabase, email: manager.email };
+});
+
+/** For manager endpoints: refuses anyone else before the handler runs. */
+export function managerEndpoint<Rest extends unknown[]>(
+  handler: (supabase: SupabaseClient, request: Request, ...rest: Rest) => Promise<Response>,
+) {
+  return endpoint(async (request, ...rest: Rest) => {
+    const supabase = await connectAsVisitor();
+    const manager = await checkManager(supabase);
+    if (manager.ok) return handler(supabase, request, ...rest);
+    return manager.code === "not_signed_in"
+      ? apiError(manager.code, "Your sign-in has ended. Please sign in again.")
+      : apiError(manager.code, "This account isn’t a manager of the café.");
+  });
 }

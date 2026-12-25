@@ -1,5 +1,5 @@
 // The approved answers. PLACEHOLDER: policies, seating and payment details are invented.
-// The tests check the hours, the Cozy Bun price, the milk-free drinks and the allergens here against the rest of the site.
+// The hours, the Cozy Bun price and the lists of drinks are filled in from the menu and opening hours.
 
 export type FaqGroup = {
   slug: string;
@@ -7,12 +7,21 @@ export type FaqGroup = {
   questions: { question: string; answer: string }[];
 };
 
-export const faq: FaqGroup[] = [
+export type LiveDetails = {
+  hours: string;
+  /** Missing while the Cozy Bun is hidden from the menu. */
+  signaturePrice?: string;
+  /** Such as "Espresso and Black Tea", or empty when there are none. */
+  caffeineFreeDrinks: string;
+  milkFreeDrinks: string;
+};
+
+export const faq = ({ hours, signaturePrice, caffeineFreeDrinks, milkFreeDrinks }: LiveDetails): FaqGroup[] => [
   {
     slug: "visiting",
     name: "Visiting",
     questions: [
-      { question: "When are you open?", answer: "Every day, Monday to Sunday, from 7 am to 8 pm." },
+      { question: "When are you open?", answer: hours },
       { question: "Where are you?", answer: "In Phnom Penh, Cambodia." },
       { question: "Do I need to book a table?", answer: "No. We don’t take bookings, so just walk in." },
       { question: "Is there a toilet?", answer: "Yes, on the ground floor. It is free for customers." },
@@ -40,16 +49,17 @@ export const faq: FaqGroup[] = [
     questions: [
       {
         question: "What is your signature item?",
-        answer: "The Cozy Bun, a soft milk bun filled with vanilla custard, for $1.75.",
+        answer: `The Cozy Bun, a soft milk bun filled with vanilla custard${signaturePrice ? `, for ${signaturePrice}` : ""}.`,
       },
       {
         question: "Do you have drinks without caffeine?",
-        answer: "Yes: Passion Fruit Soda, Fresh Orange Juice, Mango Smoothie and Coconut Shake.",
+        answer: caffeineFreeDrinks ? `Yes: ${caffeineFreeDrinks}.` : "Not at the moment.",
       },
       {
         question: "Do you have drinks without milk?",
-        answer:
-          "Yes. Espresso, Americano, Jasmine Green Tea, Black Tea, Iced Lemon Tea, Passion Fruit Soda, Fresh Orange Juice and Coconut Shake have no milk in their ingredients. If you have an allergy, please check with our staff.",
+        answer: milkFreeDrinks
+          ? `Yes. ${milkFreeDrinks} have no milk in their ingredients. If you have an allergy, please check with our staff.`
+          : "Not at the moment.",
       },
       {
         question: "I have a food allergy. What can I have?",

@@ -14,13 +14,20 @@ vi.mock("next/headers", () => ({
       options.maxAge === 0 ? jar.delete(name) : jar.set(name, { value, httpOnly: options.httpOnly }),
   }),
 }));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
 
+import { GET as getHours, PUT as putHours } from "@/app/api/manager/hours/route";
+import { PATCH as patchItem } from "@/app/api/manager/items/[id]/route";
+import { GET as getItems, POST as postItem } from "@/app/api/manager/items/route";
 import { DELETE, POST } from "@/app/api/manager/session/route";
+import { revalidateTag } from "next/cache";
 import { checkManager, connectAsVisitor } from "@/server/auth/manager";
 
 const people = { "manager@test.dev": "id-manager", "guest@test.dev": "id-guest" };
 let supabase: "working" | "down" | "session ended";
 const requests = vi.fn();
+const changes = vi.fn();
 
 vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(input instanceof Request ? input.url : input);
@@ -49,13 +56,31 @@ vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit)
     return Response.json({ id, email: Object.entries(people).find((person) => person[1] === id)?.[0] });
   }
   if (url.pathname === "/rest/v1/managers") return Response.json(id === "id-manager" ? [{ user_id: id }] : []);
+  if (url.pathname.startsWith("/rest/v1/")) {
+    if (init?.method !== "PATCH") return Response.json([]);
+    const columns = JSON.parse(String(init.body));
+    changes(columns);
+    if (columns.is_published) {
+      const message = 'new row violates check constraint "ready_to_publish"';
+      return Response.json({ code: "23514", message }, { status: 400 });
+    }
+    return Response.json(savedItem);
+  }
   return new Response(null, { status: 204 });
 });
+
+const itemId = "7f0c4f0e-6a55-4f0b-9d0a-2f6f3f1f7a11";
+const savedItem = {
+  id: itemId, categoryId: itemId, name: "Mocha", description: "", priceCents: 310, ingredients: [], allergens: [],
+  temperatures: [], sweetness: null, caffeine: null, isPublished: false, featuredRank: null, soldOutOn: null,
+};
 
 let visitor = 0;
 beforeEach(() => {
   jar.clear();
   requests.mockClear();
+  changes.mockClear();
+  vi.mocked(revalidateTag).mockClear();
   supabase = "working";
   visitor += 1;
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -127,3 +152,72 @@ test("when Supabase is down, sign-in fails without showing details, and signing 
   expect(response.status).toBe(500);
   expect(await response.text()).not.toContain("secret detail");
 }, 30_000);
+
+const call = (method: string, body?: object, origin = "http://cafe.test") =>
+  new Request("http://cafe.test/api/manager", { method, headers: { host: "cafe.test", origin }, body: JSON.stringify(body) });
+const change = (body: object, id = itemId, origin?: string) =>
+  patchItem(call("PATCH", body, origin), { params: Promise.resolve({ id }) });
+
+test("signed-out visitors, non-managers and other websites can’t use any editing endpoint", async () => {
+  const everything = () =>
+    Promise.all([
+      getItems(new Request("http://cafe.test")),
+      getHours(new Request("http://cafe.test")),
+      postItem(call("POST", { name: "Bun", categoryId: itemId })),
+      change({ priceCents: 1 }),
+      putHours(call("PUT", [])),
+    ]);
+  expect((await everything()).map(({ status }) => status)).toEqual([401, 401, 401, 401, 401]);
+
+  await signIn("manager@test.dev");
+  const cookies = [...jar];
+  expect((await change({ priceCents: 1 }, itemId, "http://evil.test")).status).toBe(403);
+
+  // The same sign-in, after this person is taken off the managers table.
+  people["manager@test.dev"] = "id-former";
+  jar.clear();
+  for (const [name, cookie] of cookies) {
+    const session = JSON.parse(Buffer.from(cookie.value.replace("base64-", ""), "base64url").toString());
+    const [head, body = "", signature] = session.access_token.split(".");
+    const claims = { ...JSON.parse(Buffer.from(body, "base64url").toString()), sub: "id-former" };
+    session.access_token = [head, Buffer.from(JSON.stringify(claims)).toString("base64url"), signature].join(".");
+    jar.set(name, { value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}` });
+  }
+  expect((await everything()).map(({ status }) => status)).toEqual([403, 403, 403, 403, 403]);
+  people["manager@test.dev"] = "id-manager";
+  expect(changes).not.toHaveBeenCalled();
+});
+
+test("a change saves only what was sent, and refreshes the site", async () => {
+  await signIn("manager@test.dev");
+  vi.useFakeTimers({ now: new Date("2026-12-24T17:30:00Z"), toFake: ["Date"] }); // already the 25th in Cambodia
+  const response = await change({ priceCents: 310, soldOutToday: true });
+  vi.useRealTimers();
+  expect(response.status).toBe(200);
+  expect(changes).toHaveBeenCalledExactlyOnceWith({ price_cents: 310, sold_out_on: "2026-12-25" });
+  expect(revalidateTag).toHaveBeenCalledWith("cafe-data", "max");
+});
+
+test("wrong values and unfinished items are refused with a reason", async () => {
+  await signIn("manager@test.dev");
+  const wrong = [{}, { priceCents: -5 }, { priceCents: 2.5 }, { allergens: ["mlk"] }, { slug: "new" }, { name: " " }];
+  for (const body of wrong) expect((await change(body)).status, JSON.stringify(body)).toBe(400);
+  expect((await change({ priceCents: 1 }, "not-an-id")).status).toBe(404);
+  expect(changes).not.toHaveBeenCalled();
+
+  const unfinished = await change({ isPublished: true });
+  expect(unfinished.status).toBe(400);
+  expect((await unfinished.json()).error.message).toContain("at least one ingredient");
+  expect(revalidateTag).not.toHaveBeenCalled();
+});
+
+test("opening hours need all seven days, and closing after opening", async () => {
+  await signIn("manager@test.dev");
+  const week = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, opensAt: "07:00", closesAt: "20:00", isClosed: false }));
+  const problems = async (days: object[]) => (await (await putHours(call("PUT", days))).json()).error.fields;
+  expect(await problems(week.slice(1))).toHaveProperty("week");
+  expect(await problems(week.map((day) => ({ ...day, weekday: 1 })))).toHaveProperty("week");
+  expect(await problems(week.map((day) => (day.weekday === 3 ? { ...day, closesAt: "06:00" } : day)))).toEqual({
+    "2": ["Closing time must be after opening time."],
+  });
+});

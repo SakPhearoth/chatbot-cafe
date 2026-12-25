@@ -1,31 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button-link";
-import { changeSession } from "./change-session";
+import { FormResult } from "./form-result";
+import { useSend } from "./use-send";
 
 export function SignOutButton() {
   const router = useRouter();
-  const [problem, setProblem] = useState("");
-  const [isPending, startTransition] = useTransition();
-
-  function signOut() {
-    setProblem("");
-    startTransition(async () => {
-      const message = await changeSession("DELETE");
-      startTransition(() => (message ? setProblem(message) : router.replace("/manager/sign-in")));
-    });
-  }
+  const { sendChange, isPending, problem } = useSend();
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <Button variant="green" onClick={signOut} disabled={isPending}>
+    <>
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => sendChange("session", "DELETE", undefined, () => router.replace("/manager/sign-in"))}
+        className="min-h-11 cursor-pointer text-[17px] font-medium text-link"
+      >
         {isPending ? "Signing out…" : "Sign out"}
-      </Button>
-      <p role="alert" className="text-[17px] font-semibold text-crust empty:hidden">
-        {problem}
-      </p>
-    </div>
+      </button>
+      <FormResult problem={problem?.message} />
+    </>
   );
 }

@@ -6,6 +6,8 @@ export type MenuItem = {
   priceCents: number;
   ingredients: string[];
   allergens: string[];
+  /** Empty for food. */
+  caffeine?: string;
   /** Position on the homepage, starting at 1. Items without it are not featured. */
   featuredRank?: number;
   image?: string;
@@ -30,8 +32,13 @@ export function getFeaturedItems(items: MenuItem[]): MenuItem[] {
 }
 
 export function isSoldOut(item: Pick<MenuItem, "soldOutOn">, now: Date): boolean {
-  // en-CA writes dates as 2026-12-24
-  return item.soldOutOn === new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh" }).format(now);
+  return item.soldOutOn === dateInCambodia(now);
+}
+
+/** Such as "2026-12-24". */
+export function dateInCambodia(now: Date): string {
+  // en-CA writes dates in this order
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh" }).format(now);
 }
 
 export function formatPrice(cents: number): string {

@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { site } from "@content/site";
 import { ButtonLink } from "@/components/ui/button-link";
+import { getHours } from "@/server/cafe/hours";
 import { OpeningStatus } from "./opening-status";
 
-export function Hero() {
+export async function Hero() {
   return (
     <section className="on-dark relative overflow-hidden bg-rosewood text-milk lg:flex lg:min-h-165 lg:items-end">
       <div className="relative h-78 md:h-110 lg:absolute lg:inset-0 lg:h-auto">
@@ -23,7 +24,7 @@ export function Hero() {
       </div>
       <div className="page-gutter relative w-full pt-6 pb-8 md:py-10 lg:py-16">
         <div className="flex max-w-147.5 flex-col gap-4 md:gap-6 lg:max-w-[min(40vw,590px)]">
-          <OpeningStatus className="flex md:hidden" />
+          <OpeningStatus days={await getHours()} className="flex md:hidden" />
           <h1 className="font-display text-[41px] leading-[1.05] text-balance md:text-[clamp(42px,5.6vw,76px)]">
             {site.headline}
           </h1>

@@ -1,24 +1,21 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { hours } from "@content/site";
-import { formatHour, getOpeningStatus } from "@/shared/opening-hours";
+import { type DayHours, getOpeningStatus, summariseHours } from "@/shared/opening-hours";
 
 function subscribe(onChange: () => void) {
   const timer = setInterval(onChange, 30_000);
   return () => clearInterval(timer);
 }
 
-const isOpenNow = () => getOpeningStatus(new Date(), hours).isOpen;
 const notKnownYet = () => null;
 
-export function OpeningStatus({ className = "" }: { className?: string }) {
+export function OpeningStatus({ days, className = "" }: { days: DayHours[]; className?: string }) {
   // The page is built ahead of time, so only the visitor's browser knows the current time.
-  const isOpen = useSyncExternalStore<boolean | null>(subscribe, isOpenNow, notKnownYet);
-  const label =
-    isOpen === null
-      ? `Open daily, ${formatHour(hours.opensAt)} to ${formatHour(hours.closesAt)}`
-      : getOpeningStatus(new Date(), hours).label;
+  const label = useSyncExternalStore<string | null>(subscribe, () => getOpeningStatus(new Date(), days).label, notKnownYet);
+  const isOpen = label !== null && getOpeningStatus(new Date(), days).isOpen;
+  const [everyDay, ...others] = summariseHours(days);
+  const beforeTimeIsKnown = everyDay && others.length === 0 && !days[0]?.isClosed ? `Open daily, ${everyDay.times}` : "Opening hours vary by day";
 
   return (
     <p className={`items-center gap-2.5 font-medium ${className}`}>
@@ -26,7 +23,7 @@ export function OpeningStatus({ className = "" }: { className?: string }) {
         aria-hidden="true"
         className={`size-2.5 rounded-full border-2 ${isOpen ? "border-custard bg-custard md:border-shutter md:bg-shutter" : "border-current"}`}
       />
-      {label}
+      {label ?? beforeTimeIsKnown}
     </p>
   );
 }

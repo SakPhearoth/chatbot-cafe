@@ -1,10 +1,12 @@
 import Image from "next/image";
-import { contact, hours } from "@content/site";
+import { contact } from "@content/site";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { formatHour } from "@/shared/opening-hours";
+import { getHours } from "@/server/cafe/hours";
+import { summariseHours } from "@/shared/opening-hours";
 
-export function Visit() {
+export async function Visit() {
+  const hours = summariseHours(await getHours());
   return (
     <section
       id="visit"
@@ -13,12 +15,16 @@ export function Visit() {
     >
       <div className="reveal flex flex-col gap-5 md:gap-7">
         <SectionHeading id="visit-heading">Come by</SectionHeading>
-        <div>
-          <p className="font-display text-[34px] leading-[1.15] text-crust md:text-[40px]">
-            {formatHour(hours.opensAt)} to {formatHour(hours.closesAt)}
-          </p>
-          <p className="mt-1.5 text-lg leading-normal">Every day, Monday to Sunday</p>
-        </div>
+        {hours.map(({ days, times }) => (
+          <div key={days}>
+            <p
+              className={`font-display leading-[1.15] text-crust ${hours.length > 1 ? "text-[26px]" : "text-[34px] md:text-[40px]"}`}
+            >
+              {times}
+            </p>
+            <p className="mt-1.5 text-lg leading-normal">{days}</p>
+          </div>
+        ))}
         <dl className="grid grid-cols-[72px_1fr] gap-x-5 gap-y-3.5 text-[17px] leading-normal md:text-lg">
           <dt className="text-muted">Area</dt>
           <dd>{contact.area}</dd>

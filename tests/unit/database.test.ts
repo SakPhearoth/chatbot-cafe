@@ -46,7 +46,7 @@ test("the database starts with the same menu as the file", async () => {
     select slug, name, image_path as image, image_position as "imagePosition", (
       select json_agg(json_build_object(
         'slug', slug, 'name', name, 'description', description, 'priceCents', price_cents,
-        'ingredients', ingredients, 'allergens', allergens, 'featuredRank', featured_rank,
+        'ingredients', ingredients, 'allergens', allergens, 'caffeine', caffeine, 'featuredRank', featured_rank,
         'image', image_path, 'soldOutOn', sold_out_on
       ) order by sort_order)
       from menu_items where category_id = categories.id

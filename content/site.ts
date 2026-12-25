@@ -10,8 +10,8 @@ export const site = {
     "Cozy Bun Café is a fictional café created for a portfolio project. The menu, prices and location are not real.",
 };
 
-// Every day, Cambodia time, on a 24-hour clock.
-export const hours = { opensAt: 7, closesAt: 20 };
+// Every day, Cambodia time. Used only while DATA_SOURCE is "file", otherwise the hours come from the database.
+export const hours = { opensAt: "07:00", closesAt: "20:00" };
 
 export const contact = {
   area: "Phnom Penh, Cambodia", // PLACEHOLDER

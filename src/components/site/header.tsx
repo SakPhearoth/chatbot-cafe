@@ -1,9 +1,10 @@
+import { getHours } from "@/server/cafe/hours";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
 import { navLinks } from "./nav-links";
 import { OpeningStatus } from "./opening-status";
 
-export function Header() {
+export async function Header() {
   return (
     <header className="page-gutter flex items-center gap-10 py-2 md:py-3.5">
       <Logo />
@@ -19,7 +20,7 @@ export function Header() {
           </NavLink>
         ))}
       </nav>
-      <OpeningStatus className="hidden md:flex" />
+      <OpeningStatus days={await getHours()} className="hidden md:flex" />
     </header>
   );
 }

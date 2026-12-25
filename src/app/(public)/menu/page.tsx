@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   description: "Coffee, tea, other drinks, buns and pastries, with prices, ingredients and allergens.",
 };
 
-// Rebuilt at most every five minutes, so "Sold out today" clears after midnight.
-export const revalidate = 300;
-
 export default async function MenuPage() {
   const menu = await getMenu();
 
