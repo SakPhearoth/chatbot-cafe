@@ -94,7 +94,7 @@ export function Chat() {
           {lastEntry?.from === "assistant" && <Suggestion text="Ask something else" onAsk={() => setEntries([])} />}
         </div>
 
-        <form onSubmit={submit} className="border-t border-line bg-paper px-4 pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <form onSubmit={submit} className="border-t border-line bg-paper px-4 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))]">
           <div className="flex gap-2">
             <input
               name="question"
@@ -114,7 +114,7 @@ export function Chat() {
               <Icon name="send" className="size-5.5" />
             </button>
           </div>
-          <p className="mt-2 px-1 text-sm leading-snug text-muted">Demo café. AI can make mistakes.</p>
+          <p className="mt-3.5 px-2 text-center text-sm leading-snug text-balance text-muted">This AI assistant is still learning and may occasionally give incomplete or inaccurate answers.</p>
         </form>
       </dialog>
     </>
