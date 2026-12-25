@@ -4,7 +4,7 @@ import { answerQuestion } from "@/server/assistant/answer";
 import { checkReply } from "@/server/assistant/check";
 import { AssistantUnavailable } from "@/server/assistant/model";
 import { retrieve } from "@/server/assistant/retrieve";
-import { answerAllergyQuestion, isOtherScript } from "@/server/assistant/rules";
+import { answerAllergyQuestion, isEnglish, isOtherScript, isSmallTalk } from "@/server/assistant/rules";
 import { getFaq } from "@/server/cafe/faq";
 import { getHours } from "@/server/cafe/hours";
 import { getMenu } from "@/server/cafe/menu";
@@ -27,6 +27,16 @@ test.each([
   ["$2?", false],
 ])("other scripts: %s", (question, expected) => {
   expect(isOtherScript(question)).toBe(expected);
+});
+
+test("short English messages aren't mistaken for another language", () => {
+  for (const text of ["bye", "how are you today", "Thanks!", "whats good"]) expect(isEnglish(text)).toBe(true);
+  for (const text of ["Bonjour, avez-vous du café glacé ?", "Hola, ¿a qué hora abren?", "Apa kabar?"]) expect(isEnglish(text)).toBe(false);
+});
+
+test("small talk is recognised only when there is nothing else in the message", () => {
+  for (const text of ["bye", "How are you today?", "ok cool", "Hi there!", "Thank you so much :)", "hahaha"]) expect(isSmallTalk(text)).toBe(true);
+  for (const text of ["hi, anything cold?", "thanks, where are you?", "are you open today", "good coffee?", "123", ""]) expect(isSmallTalk(text)).toBe(false);
 });
 
 test.each([

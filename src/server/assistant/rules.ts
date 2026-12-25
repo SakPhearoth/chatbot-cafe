@@ -18,6 +18,18 @@ export function isOtherScript(question: string): boolean {
   return letters.length > 0 && latin.length < letters.length / 2;
 }
 
+const englishWords =
+  /\b(hi|hey|hello|bye|goodbye|good|thanks?|thx|please|ok(ay)?|yes|you|your|the|this|that|these|it|is|are|am|do|does|can|could|would|have|what|whats|when|where|who|why|how|which|something|anything|with|without|not|and|i'm|im|my|nice|great|cool|sorry|help|drinks?|food|open|cheap(est)?)\b/;
+
+/** True when a message clearly has English words, so the model can't mistake a short one like "bye" for another language. */
+export const isEnglish = (question: string) => englishWords.test(plain(question));
+
+const smallTalk =
+  /^((hi+|hey+|hello|yo|bye+|goodbye|good (morning|afternoon|evening|night|day)|see (you|ya)|later|tomorrow|soon|thanks?|thx|thank you|so|very|much|a lot|ok(ay)?|cool|nice|great|good|perfect|awesome|wow|alright|got it|i see|lol|(ha)+|how are you|how's it going|what's up|doing|today|there|bro|friend) ?)+$/;
+
+/** True when a message is nothing but small talk, such as "ok cool" or "thank you so much!". */
+export const isSmallTalk = (question: string) => smallTalk.test(plain(question).replace(/[^a-z' ]+/g, " ").replace(/ +/g, " ").trim());
+
 const shortName = (item: MenuItem) => plain(item.name).replace(/^the /, "");
 
 /** Items whose whole name is in the text, longest names first, so "iced milk tea" isn't also read as something shorter. */

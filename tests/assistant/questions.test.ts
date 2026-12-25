@@ -77,12 +77,12 @@ const unanswerable: Question[] = [
   "Do you give student discounts?",
 ].map((ask) => ({ ask, status: "unknown" }));
 
-test("the assistant answers the 40 questions", async () => {
+async function askAll(questions: Question[]) {
   const menu = (await getMenu()).flatMap((group) => group.items);
   const results: { ask: string; ok: boolean }[] = [];
   const times: number[] = [];
 
-  for (const question of [...answerable, ...unanswerable]) {
+  for (const question of questions) {
     const started = Date.now();
     const answer = await answerQuestion(
       { question: question.ask, history: [], lastItems: [], ...question.before },
@@ -101,6 +101,22 @@ test("the assistant answers the 40 questions", async () => {
 
   const correct = results.filter(({ ok }) => ok).length;
   console.log(`${correct} of ${results.length} correct. Slowest: ${Math.max(...times)} ms`);
+  return results;
+}
+
+test("the assistant answers the 40 questions", async () => {
+  const results = await askAll([...answerable, ...unanswerable]);
   expect(results.slice(answerable.length).filter(({ ok }) => !ok)).toEqual([]);
-  expect(correct).toBeGreaterThanOrEqual(36);
+  expect(results.filter(({ ok }) => ok).length).toBeGreaterThanOrEqual(36);
+});
+
+test("the assistant is friendly about small talk", async () => {
+  const refusal = "Sorry, I can only answer in English for now. You can find most answers in our menu and FAQ.";
+  const afterRefusal: Question["before"] = { history: [{ from: "visitor", text: "bye" }, { from: "assistant", text: refusal }], lastItems: [] };
+  const messages: Question[] = [
+    ...["hi", "bye", "how are you today", "Thank you so much!", "good morning", "ok cool", "who are you?", "Are you a real person?", "you're not very helpful", "I love your café", "see ya later", "lol"].map((ask) => ({ ask })),
+    { ask: "how are you today", before: afterRefusal },
+  ];
+  const results = await askAll(messages.map((message) => ({ ...message, status: "small_talk" })));
+  expect(results.filter(({ ok }) => !ok)).toEqual([]);
 });

@@ -29,7 +29,7 @@ export async function answerQuestion({ question, history, lastItems }: ChatReque
   return inTurn(async () => {
     const signal = AbortSignal.timeout(timeLimitMs);
     for (let attempt = 1; attempt <= 2; attempt += 1) {
-      const raw = await askModel(messages, replySchema(facts), signal);
+      const raw = await askModel(messages, replySchema(question, facts), signal);
       const checked = checkReply(raw, question, facts, items, days);
       if (checked.ok) return finish(checked.reply);
       messages.push({ role: "assistant", content: raw }, { role: "user", content: `That reply can’t be shown. ${checked.problem} Answer again.` });
@@ -39,7 +39,7 @@ export async function answerQuestion({ question, history, lastItems }: ChatReque
 }
 
 function finish({ status, text, items }: Reply): ChatAnswer {
-  if (status !== "answered" && status !== "clarify") return fixedAnswer(status);
+  if (status !== "small_talk" && status !== "answered" && status !== "clarify") return fixedAnswer(status);
   return {
     status,
     text,

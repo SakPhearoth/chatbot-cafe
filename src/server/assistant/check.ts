@@ -3,10 +3,10 @@ import { z } from "zod";
 import { formatPrice, type MenuItem } from "@/shared/menu";
 import { type DayHours, formatTime } from "@/shared/opening-hours";
 import type { Facts } from "./retrieve";
-import { namedItems } from "./rules";
+import { isEnglish, isSmallTalk, namedItems } from "./rules";
 
 const reply = z.object({
-  status: z.enum(["answered", "clarify", "unknown", "off_topic", "other_language"]),
+  status: z.enum(["small_talk", "answered", "clarify", "unknown", "off_topic", "other_language"]),
   text: z.string().trim().max(600),
   items: z.array(z.string()),
 });
@@ -15,9 +15,14 @@ export type Reply = Omit<z.infer<typeof reply>, "items"> & { items: MenuItem[] }
 export type Checked = { ok: true; reply: Reply } | { ok: false; problem: string };
 
 /** The same shape for the model, which can only choose from the items it was shown. */
-export function replySchema({ items, fitting, mayClarify }: Facts): object {
-  // Wishes are only recognised in English.
-  const statuses = reply.shape.status.options.filter((status) => (status !== "clarify" || mayClarify) && (status !== "other_language" || !fitting));
+export function replySchema(question: string, { items, fitting, mayClarify }: Facts): object {
+  const statuses = isSmallTalk(question) ? ["small_talk"] : reply.shape.status.options.filter(
+    (status) =>
+      (status !== "clarify" || mayClarify) &&
+      // Someone who asks for something cold wants a drink, not a chat.
+      (status !== "small_talk" || !fitting) &&
+      (status !== "other_language" || !(fitting || isEnglish(question))),
+  );
   return {
     type: "object",
     additionalProperties: false,
@@ -40,7 +45,7 @@ export function checkReply(raw: string, question: string, facts: Facts, menu: Me
   if (!parsed.success) return { ok: false, problem: "Reply with the JSON object only, with status, text and items." };
   const { status, text, items: slugs } = parsed.data;
   // These get a fixed message, so nothing the model wrote is shown.
-  if (status !== "answered" && status !== "clarify") return { ok: true, reply: { status, text: "", items: [] } };
+  if (status !== "small_talk" && status !== "answered" && status !== "clarify") return { ok: true, reply: { status, text: "", items: [] } };
   if (!text) return { ok: false, problem: "text is empty." };
 
   const chosen = facts.items.filter(({ slug }) => slugs.includes(slug)).sort((a, b) => slugs.indexOf(a.slug) - slugs.indexOf(b.slug));

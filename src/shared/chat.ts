@@ -17,7 +17,7 @@ export type ChatItem = Pick<MenuItem, "slug" | "category" | "name" | "descriptio
 export type ChatLink = "menu" | "faq" | "email";
 
 export type ChatAnswer = {
-  status: "answered" | "clarify" | "unknown" | "off_topic" | "other_language";
+  status: "small_talk" | "answered" | "clarify" | "unknown" | "off_topic" | "other_language";
   text: string;
   items: ChatItem[];
   /** The fixed allergy warning, when it applies. */
