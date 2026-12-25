@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 const base =
-  "inline-flex min-h-13 cursor-pointer items-center justify-center rounded-full border-2 px-6.5 text-[17px] font-semibold transition duration-300 active:scale-[.98]";
+  "inline-flex min-h-13 cursor-pointer items-center justify-center rounded-full border-2 px-6.5 text-[17px] font-semibold transition duration-300 active:scale-[.98] disabled:cursor-default disabled:opacity-60";
 
 const variants = {
   main: "border-custard bg-custard text-ink hover:brightness-95",
