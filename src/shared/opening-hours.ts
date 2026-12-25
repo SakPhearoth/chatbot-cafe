@@ -9,7 +9,7 @@ export function formatTime(time: string): string {
   return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour < 12 ? "am" : "pm"}`;
 }
 
-export function getOpeningStatus(now: Date, days: DayHours[]): { isOpen: boolean; label: string } {
+export function getOpeningStatus(now: Date, days: DayHours[]): { isOpen: boolean; label: string; opens?: string } {
   const parts = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     hour: "2-digit",
@@ -32,7 +32,8 @@ export function getOpeningStatus(now: Date, days: DayHours[]): { isOpen: boolean
     // After closing time, "opens at 7 am" is clearly the next morning. On a day off it needs saying.
     const isObvious = offset === 0 || (offset === 1 && !todayIsClosed);
     const when = isObvious ? "" : offset === 1 ? "tomorrow " : `${weekdays[day.weekday - 1]} `;
-    return { isOpen: false, label: `Closed now, opens ${when}at ${formatTime(day.opensAt)}` };
+    const opens = `${offset === 0 ? "today" : offset === 1 ? "tomorrow" : weekdays[day.weekday - 1]} at ${formatTime(day.opensAt)}`;
+    return { isOpen: false, label: `Closed now, opens ${when}at ${formatTime(day.opensAt)}`, opens };
   }
   return { isOpen: false, label: "Closed for now" };
 }

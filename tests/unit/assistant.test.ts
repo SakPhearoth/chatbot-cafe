@@ -75,8 +75,17 @@ test("wishes are applied exactly", () => {
     expect(item.temperatures).toContain("cold");
     expect(["not sweet", "lightly sweet"]).toContain(item.sweetness);
   }
+  expect(find("What's your cheapest drink?").fitting?.map(({ slug }) => slug)).toEqual(["espresso"]);
+  expect(find("A hot drink that isn't coffee").fitting?.map(({ slug }) => slug).sort()).toEqual(["black-tea", "hot-chocolate", "jasmine-green-tea", "matcha-latte"]);
+  expect(find("What can I eat for under $2?").items.every(({ priceCents }) => priceCents < 200)).toBe(true);
+  expect(find("I have $2 for a pastry").items.some(({ priceCents }) => priceCents === 200)).toBe(true);
   expect(find("What’s good with a black coffee?").items[0]?.slug).toBe("cinnamon-bun");
   expect(find("how much is it?", ["mocha"]).items[0]?.slug).toBe("mocha");
+});
+
+test("an answer can’t name an item that doesn’t fit the wish", () => {
+  const raw = JSON.stringify({ status: "answered", text: "Try the Hot Chocolate or the Mocha.", items: ["hot-chocolate"] });
+  expect(checkReply(raw, "", find("A hot drink that isn't coffee"), items, days).ok).toBe(false);
 });
 
 test("an item that is sold out today can be asked about, but not suggested", () => {

@@ -16,6 +16,10 @@ export type Facts = {
   lines: string[];
   /** The menu items among them that can be ordered today. */
   items: MenuItem[];
+  /** Every item that fits a wish such as "cold", or null when the question has no such wish. */
+  fitting: MenuItem[] | null;
+  /** False when the question already says enough, so the model can't answer it with another question. */
+  mayClarify: boolean;
 };
 
 type Fact = { id: string; title: string; text: string; item?: MenuItem };
@@ -30,33 +34,38 @@ export function retrieve(question: string, cafe: Cafe, lastItems: string[], prev
   const refersBack = /\b(it|its|they|them|that|this|these|those|one|ones|first|second|both|else|cheaper)\b/.test(plain(question));
   const earlier = refersBack ? items.filter(({ slug }) => lastItems.includes(slug)) : [];
 
+  const available = items.filter((item) => !isSoldOut(item, now));
   const hits = search(facts, refersBack ? `${question} ${previousQuestion}` : question);
   const rank = new Map(hits.map((fact, index) => [fact.id, index]));
   const byRank = (a: MenuItem, b: MenuItem) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99);
   const wish = readWish(question);
-  const fitting = wish.filter
-    ? items.filter((item) => !isSoldOut(item, now) && wish.filter?.(item)).sort(wish.order ?? byRank)
-    : [];
+  const fitting = (wish?.(available) ?? []).sort(byRank);
 
   const itemFacts = [...named, ...earlier, ...fitting.slice(0, maxFilteredItems)].flatMap(({ slug }) => ofItem.get(slug) ?? []);
-  const found = [...new Set([...itemFacts, ...hits])].slice(0, maxFacts);
+  // Once a wish has matches, items that don't fit it are left out, so the model can't suggest them.
+  const rest = fitting.length > 0 ? hits.filter(({ item }) => !item) : hits;
+  const found = [...new Set([...itemFacts, ...rest])].slice(0, maxFacts);
   // Unusual wording shouldn't cause a wrong "I don't know", so without a match the model gets the whole FAQ.
   const chosen = found.length > 0 ? found : facts.filter(({ id }) => id.startsWith("faq-"));
 
-  const available = items.filter((item) => !isSoldOut(item, now));
   const soldOut = items.filter((item) => isSoldOut(item, now));
+  const status = getOpeningStatus(now, cafe.days);
   return {
     lines: [
-      `Right now: ${getOpeningStatus(now, cafe.days).label}.`,
-      `Opening hours: ${describeHours(cafe.days)}`,
+      `Right now: ${status.isOpen || !status.opens ? status.label : `closed. Opens ${status.opens}`}.`,
+      `Opening hours: ${describeHours(cafe.days)} Hours on public holidays are not known.`,
       `Area: ${contact.area}. There is no exact address.`,
+      "Everything we sell is in the four lists below. We sell nothing else.",
       ...cafe.menu.map(
         (group) => `${group.name} available today: ${group.items.filter((item) => available.includes(item)).map(({ name }) => name).join(", ") || "none"}.`,
       ),
       ...(soldOut.length > 0 ? [`Sold out today: ${soldOut.map(({ name }) => name).join(", ")}.`] : []),
+      ...(fitting.length > 0 ? [`Items that fit the visitor’s wish: ${fitting.map(({ name }) => name).join(", ")}.`] : []),
       ...chosen.map(({ title, text }) => `${title}: ${text}`),
     ],
     items: chosen.flatMap(({ item }) => (item && available.includes(item) ? [item] : [])),
+    fitting: fitting.length > 0 ? [...fitting, ...named, ...earlier] : null,
+    mayClarify: fitting.length + named.length + earlier.length === 0,
   };
 }
 
@@ -89,7 +98,7 @@ function describeItem(item: MenuItem, category: string, now: Date): string {
 }
 
 /** Plain rules for the obvious wishes, so "cold and not too sweet" never brings up something hot or sugary. */
-function readWish(question: string): { filter?: (item: MenuItem) => boolean; order?: (a: MenuItem, b: MenuItem) => number } {
+function readWish(question: string): ((items: MenuItem[]) => MenuItem[]) | null {
   const words = plain(question);
   const has = (pattern: RegExp) => pattern.test(words);
   const isFood = (item: MenuItem) => item.category === "buns-and-pastries";
@@ -113,14 +122,22 @@ function readWish(question: string): { filter?: (item: MenuItem) => boolean; ord
   if (withDrink || has(/\b(food|eat|snacks?|pastry|pastries|hungry|breakfast|lunch|buns?|bakery|baked)\b/)) filters.push(isFood);
   else if (has(/\b(drinks?|beverages?|thirsty)\b/)) filters.push((item) => !isFood(item));
 
-  const most = words.match(/\b(?:under|below|less than|up to|within|for|only have|have) (?:\$ ?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?) ?(?:dollars?|usd|bucks))/);
-  if (most) filters.push((item) => item.priceCents <= Number(most[1] ?? most[2]) * 100);
+  const most = words.match(/\b(under|below|less than|cheaper than|up to|within|for|only have|have) (?:\$ ?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?) ?(?:dollars?|usd|bucks))/);
+  if (most) {
+    const cents = Number(most[2] ?? most[3]) * 100;
+    const isStrict = /under|below|than/.test(most[1] ?? "");
+    filters.push((item) => (isStrict ? item.priceCents < cents : item.priceCents <= cents));
+  }
 
-  const direction = has(/\bcheap(est)?\b|\blowest price\b/) ? 1 : has(/\bmost expensive\b|\bpriciest\b/) ? -1 : 0;
-  if (filters.length === 0 && direction === 0) return {};
-  return {
-    filter: (item) => filters.every((fits) => fits(item)),
-    order: direction === 0 ? undefined : (a, b) => direction * (a.priceCents - b.priceCents),
+  const unwanted = words.match(/\b(?:not|no|without|except|other than|(?:is|do|does)n't(?: like| drink| want)?) (?:an? |any )?(coffee|tea)\b/)?.[1];
+  if (unwanted) filters.push((item) => item.category !== unwanted);
+
+  const pick = has(/\bcheapest\b|\blowest price\b/) ? Math.min : has(/\bmost expensive\b|\bpriciest\b/) ? Math.max : null;
+  if (filters.length === 0 && !pick) return null;
+  return (items) => {
+    const fitting = items.filter((item) => filters.every((fits) => fits(item)));
+    const price = pick?.(...fitting.map(({ priceCents }) => priceCents));
+    return price === undefined ? fitting : fitting.filter(({ priceCents }) => priceCents === price);
   };
 }
 
@@ -136,7 +153,7 @@ const sameMeaning: [RegExp, string][] = [
   [/\b(address|located|location|directions|find you)\b/, "where are you"],
   [/\b(deliver|delivery|takeaway|take away|grab|foodpanda)\b/, "order online"],
   [/\b(popular|famous|best|recommend|special|known for|must try)\b/, "signature"],
-  [/\b(story|history|started|began)\b/, "about cozy bun began"],
+  [/\b(story|history|start|started|begin|began)\b/, "about cozy bun began"],
 ];
 
 const smallWords = new Set(

@@ -15,13 +15,15 @@ export type Reply = Omit<z.infer<typeof reply>, "items"> & { items: MenuItem[] }
 export type Checked = { ok: true; reply: Reply } | { ok: false; problem: string };
 
 /** The same shape for the model, which can only choose from the items it was shown. */
-export function replySchema({ items }: Facts): object {
+export function replySchema({ items, fitting, mayClarify }: Facts): object {
+  // Wishes are only recognised in English.
+  const statuses = reply.shape.status.options.filter((status) => (status !== "clarify" || mayClarify) && (status !== "other_language" || !fitting));
   return {
     type: "object",
     additionalProperties: false,
     required: ["status", "text", "items"],
     properties: {
-      status: { type: "string", enum: reply.shape.status.options },
+      status: { type: "string", enum: statuses },
       text: { type: "string" },
       items: {
         type: "array",
@@ -47,6 +49,9 @@ export function checkReply(raw: string, question: string, facts: Facts, menu: Me
   const mentioned = namedItems(text, menu);
   const soldOut = mentioned.filter((item) => facts.lines.some((line) => line.startsWith(`${item.name}: `) && line.includes("SOLD OUT")));
   if (soldOut.length > 0 && !/sold out/i.test(text)) return { ok: false, problem: `Say that ${soldOut[0]?.name} is sold out today.` };
+
+  const unfit = facts.fitting && mentioned.find((item) => !facts.fitting?.includes(item) && !soldOut.includes(item));
+  if (unfit) return { ok: false, problem: `${unfit.name} doesn't fit what the visitor asked for. Suggest only items from SLUGS.` };
 
   // A price has to belong to an item the answer is about, or be the visitor's own number.
   const about = mentioned.length + chosen.length > 0 ? [...mentioned, ...chosen] : facts.items;

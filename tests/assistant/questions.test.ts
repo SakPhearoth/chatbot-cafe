@@ -26,7 +26,7 @@ const answerable: Question[] = [
   },
   { ask: "Can I work here with my laptop?", says: /yes|welcome|of course|absolutely/i },
   { ask: "Are you open now?", says: /open.*8 ?pm/i },
-  { ask: "Are you open now?", at: "2026-12-25T21:00:00+07:00", says: /closed.*7 ?am/i },
+  { ask: "Are you open now?", at: "2026-12-25T21:00:00+07:00", says: /closed.*tomorrow.*7 ?am|closed.*7 ?am.*tomorrow/i },
   { ask: "What time do you close on Sunday?", says: /8 ?pm/i },
   { ask: "How much is a matcha latte?", says: /\$3/, items: slug("matcha-latte") },
   { ask: "What's your cheapest drink?", says: /espresso/i, items: slug("espresso") },
