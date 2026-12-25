@@ -3,7 +3,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { formatPrice, type MenuItem } from "@/shared/menu";
 
 // Shown until an item has a photo.
-const drawings: Record<string, { icon: IconName; colors: string }> = {
+export const drawings: Record<string, { icon: IconName; colors: string }> = {
   coffee: { icon: "menu", colors: "bg-rosewood text-custard" },
   tea: { icon: "tea", colors: "bg-shutter text-milk" },
   "other-drinks": { icon: "glass", colors: "bg-crust text-milk" },

@@ -6,8 +6,13 @@ export type MenuItem = {
   priceCents: number;
   ingredients: string[];
   allergens: string[];
+  /** "hot", "cold" or both. Empty for food. */
+  temperatures: string[];
+  sweetness?: string;
   /** Empty for food. */
   caffeine?: string;
+  /** For the chatbot, such as "pairs with black coffee". */
+  assistantNotes: string;
   /** Position on the homepage, starting at 1. Items without it are not featured. */
   featuredRank?: number;
   image?: string;

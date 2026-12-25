@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { Chat } from "@/components/chat/chat";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { PhoneNav } from "@/components/site/phone-nav";
@@ -17,6 +18,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <Footer />
       <ScrollToTop />
       <PhoneNav />
+      <Chat />
     </>
   );
 }

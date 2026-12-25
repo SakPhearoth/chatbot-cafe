@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 
-const settings = z.discriminatedUnion("DATA_SOURCE", [
+const dataSource = z.discriminatedUnion("DATA_SOURCE", [
   z.object({ DATA_SOURCE: z.literal("file") }),
   z.object({
     DATA_SOURCE: z.literal("supabase"),
@@ -10,7 +10,16 @@ const settings = z.discriminatedUnion("DATA_SOURCE", [
   }),
 ]);
 
-const result = settings.safeParse({ ...process.env, DATA_SOURCE: process.env.DATA_SOURCE || "file" });
+// Without an address and a model, the chat says that the assistant is taking a break.
+const assistant = z.object({
+  CHAT_ENABLED: z.enum(["true", "false"]).default("true"),
+  LLM_BASE_URL: z.url().optional(),
+  LLM_MODEL: z.string().optional(),
+  LLM_API_KEY: z.string().optional(),
+});
+
+const filledIn = Object.fromEntries(Object.entries(process.env).filter(([, value]) => value));
+const result = dataSource.and(assistant).safeParse({ DATA_SOURCE: "file", ...filledIn });
 if (!result.success) {
   throw new Error(`Check the settings in .env.local:\n${z.prettifyError(result.error)}`);
 }

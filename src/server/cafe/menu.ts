@@ -22,7 +22,10 @@ export const menuRows: z.ZodType<MenuGroup[]> = z.array(
           priceCents: z.number().int(),
           ingredients: z.array(z.string()),
           allergens: z.array(z.string()),
+          temperatures: z.array(z.string()),
+          sweetness: optional(z.string()),
           caffeine: optional(z.string()),
+          assistantNotes: z.string(),
           featuredRank: optional(z.number().int()),
           image: optional(z.string()),
           soldOutOn: optional(z.string()),
@@ -39,7 +42,7 @@ export async function getMenu(): Promise<MenuGroup[]> {
     query: {
       select:
         "slug,name,image:image_path,imagePosition:image_position," +
-        "items:menu_items(slug,name,description,priceCents:price_cents,ingredients,allergens,caffeine," +
+        "items:menu_items(slug,name,description,priceCents:price_cents,ingredients,allergens,temperatures,sweetness,caffeine,assistantNotes:assistant_notes," +
         "featuredRank:featured_rank,image:image_path,soldOutOn:sold_out_on)",
       order: "sort_order",
       "items.order": "sort_order",

@@ -25,6 +25,10 @@
     scroll-behavior: smooth;
     interpolate-size: allow-keywords;
   }
+  /* The page stays still behind a chat that covers it. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
   details::details-content {
     height: 0;
     overflow: clip;

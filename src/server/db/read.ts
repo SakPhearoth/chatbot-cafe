@@ -22,7 +22,7 @@ export async function readCafeData<T>({ table, query, rows, fromFile }: Source<T
     const response = await fetch(url, {
       headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY },
       signal: AbortSignal.timeout(8000),
-      next: { tags: [cafeDataTag] },
+      next: { tags: [cafeDataTag], revalidate: 300 },
     });
     if (!response.ok) throw new Error(`The database answered ${response.status} when asked for ${table}`);
     return rows.parse(await response.json());

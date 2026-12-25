@@ -7,6 +7,7 @@ const statuses = {
   not_found: 404,
   too_many_requests: 429,
   server_error: 500,
+  assistant_unavailable: 503,
 };
 
 /** Every endpoint reports errors in this shape. */

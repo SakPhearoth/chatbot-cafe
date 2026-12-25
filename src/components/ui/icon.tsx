@@ -15,6 +15,9 @@ const paths = {
   pause: "M9 6v12M15 6v12",
   play: "M8 5l11 7-11 7z",
   faq: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 16.8v.2",
+  chat: "M4 5h16v11H11l-5 4v-4H4z",
+  close: "M6 6l12 12M18 6L6 18",
+  send: "M5 12h13M12 6l6 6-6 6",
 };
 
 export type IconName = keyof typeof paths;
