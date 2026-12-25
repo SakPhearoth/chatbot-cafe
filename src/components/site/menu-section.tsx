@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { isSoldOut, type MenuCategory, type MenuItem } from "@/shared/menu";
+import { isSoldOut, type MenuGroup } from "@/shared/menu";
 import { MenuRow } from "./menu-row";
 
-export function MenuSection({ slug, name, image, imagePosition, items, first }: MenuCategory & { items: MenuItem[]; first: boolean }) {
+export function MenuSection({ slug, name, image, imagePosition, items, first }: MenuGroup & { first: boolean }) {
   const now = new Date();
   return (
     <section

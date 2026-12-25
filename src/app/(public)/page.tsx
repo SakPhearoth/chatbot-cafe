@@ -5,6 +5,9 @@ import { Hero } from "@/components/site/hero";
 import { SettleIn } from "@/components/site/settle-in";
 import { Visit } from "@/components/site/visit";
 
+// Rebuilt at most every five minutes, so menu changes appear.
+export const revalidate = 300;
+
 export default function HomePage() {
   return (
     <>

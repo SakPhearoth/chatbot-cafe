@@ -4,7 +4,7 @@ import { CategoryNav } from "@/components/site/category-nav";
 import { MenuSection } from "@/components/site/menu-section";
 import { Message } from "@/components/ui/message";
 import { PageTitle } from "@/components/ui/page-title";
-import { getMenu } from "@/shared/menu";
+import { getMenu } from "@/server/cafe/menu";
 
 export const metadata: Metadata = {
   title: "Menu",

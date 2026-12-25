@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { formatPrice, getFeaturedItems, getMenu, isSoldOut, menuItemCount } from "@/shared/menu";
+import { getMenu } from "@/server/cafe/menu";
+import { formatPrice, getFeaturedItems, isSoldOut } from "@/shared/menu";
 import { faq } from "@content/faq";
 import { allergyNote, hours as siteHours } from "@content/site";
 import { formatHour, getOpeningStatus } from "@/shared/opening-hours";
@@ -23,8 +24,9 @@ test("prices always show two decimals", () => {
 });
 
 test("the menu has 24 items and features six, signature bun first", async () => {
-  const featured = await getFeaturedItems();
-  expect(menuItemCount).toBe(24);
+  const items = (await getMenu()).flatMap((category) => category.items);
+  const featured = getFeaturedItems(items);
+  expect(items).toHaveLength(24);
   expect(featured.map((item) => item.slug)).toEqual([
     "cozy-bun",
     "iced-milk-coffee",

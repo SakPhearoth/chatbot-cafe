@@ -2,28 +2,18 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Message } from "@/components/ui/message";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getFeaturedItems, getMenu, menuItemCount, type MenuItem } from "@/shared/menu";
+import { getMenu } from "@/server/cafe/menu";
+import { getFeaturedItems } from "@/shared/menu";
 import { ItemCard } from "./item-card";
 import { MenuSlider } from "./menu-slider";
 
 const grid = "grid gap-6 md:grid-cols-[2fr_1fr] md:gap-x-7";
 
 export async function FeaturedItems() {
-  let items: MenuItem[];
-  let sliderItems: MenuItem[];
-  try {
-    items = await getFeaturedItems();
-    // The whole menu, with the other featured items first.
-    const menu = (await getMenu()).flatMap((category) => category.items);
-    sliderItems = [...new Set([...items.slice(2), ...menu])];
-  } catch (error) {
-    console.error("Featured items failed to load", error);
-    return (
-      <Section>
-        <Message title="We couldn’t load these items" text="Please refresh the page to try again." />
-      </Section>
-    );
-  }
+  const menuItems = (await getMenu()).flatMap((category) => category.items);
+  const items = getFeaturedItems(menuItems);
+  // The whole menu, with the other featured items first.
+  const sliderItems = [...new Set([...items.slice(2), ...menuItems])];
 
   if (items.length === 0) {
     return (
@@ -35,7 +25,7 @@ export async function FeaturedItems() {
     );
   }
 
-  const linkText = `See all ${menuItemCount} items`;
+  const linkText = `See all ${menuItems.length} items`;
   return (
     <Section
       link={
