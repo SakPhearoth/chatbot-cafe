@@ -46,6 +46,8 @@ test.each([
   ["Is the espresso gluten free?", [], "Espresso has no allergens listed."],
   ["What has nuts in it?", [], "Only Banana Bread lists nuts."],
   ["I'm allergic to shellfish", [], "Nothing on our menu lists fish or shellfish."],
+  ["I'm allergic to peanuts", [], "Nothing on our menu lists peanuts."],
+  ["I'm allergic to walnuts", [], "Only Banana Bread lists walnuts."],
   ["I'm allergic to milk. What pastries can I have?", [], "All of these list milk: The Cozy Bun, Cinnamon Bun, Red Bean Bun, Cheese and Chive Bun, Butter Croissant, Chocolate Croissant and Banana Bread."],
   ["Which pastries have no egg?", [], "These don’t list egg: Butter Croissant and Chocolate Croissant."],
 ])("allergy: %s", (question, lastItems, text) => {

@@ -89,7 +89,7 @@ The settings in `.env.example` already point to it. After a few idle minutes Oll
 
 ## How the assistant answers
 
-1. **Fixed rules** handle allergy questions, which are answered straight from the menu's allergen lists, and messages written in another script, such as Khmer.
+1. **Fixed rules** answer allergy questions without the AI. The reply says what the menu lists, then always asks the visitor to confirm with staff before ordering, because the kitchen handles wheat, milk, egg, soy, nuts and coconut.
 2. **A search** picks the facts that fit the question from the menu, opening hours and FAQ.
 3. **The AI model** writes a short answer using only those facts.
 4. **A check** compares the items, prices and times in the answer with the café's own. A wrong answer gets one retry. After that, the assistant says it doesn't have that information.

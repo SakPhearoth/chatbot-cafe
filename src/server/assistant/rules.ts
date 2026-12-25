@@ -78,7 +78,7 @@ export function answerAllergyQuestion(question: string, menu: MenuItem[], lastIt
 
   const isAllergy = allergyWords.test(words);
   // "Milk" and "coconut" are also drinks, so on their own they only count when the question is about an allergy.
-  const asked = allergenWords.filter(({ said, name }) => said.test(words) || (isAllergy && words.includes(name)));
+  const asked = allergenWords.filter(({ said, name }) => said.test(words) || (isAllergy && new RegExp(`\\b${name}`).test(words)));
   if (asked.length === 0 && !isAllergy) return null;
 
   const lists = (item: MenuItem) => item.allergens.some((allergen) => asked.some(({ listed }) => listed.test(allergen)));
