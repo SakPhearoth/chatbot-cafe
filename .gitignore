@@ -7,3 +7,6 @@ next-env.d.ts
 
 # Photo exports from Canva
 *.zip
+
+# full-size originals of the menu photos
+/original-photos/

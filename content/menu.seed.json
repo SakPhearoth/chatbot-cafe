@@ -6,10 +6,10 @@
     {"slug": "buns-and-pastries", "name": "Buns and pastries", "image": "/images/cozy-bun.jpg", "imagePosition": "66% 70%"}
   ],
   "items": [
-    {"slug": "espresso", "category": "coffee", "name": "Espresso", "priceCents": 150, "description": "A short, strong shot with a smooth finish.", "ingredients": ["coffee"], "allergens": []},
-    {"slug": "americano", "category": "coffee", "name": "Americano", "priceCents": 175, "description": "Espresso with water, clean and simple.", "ingredients": ["coffee", "water"], "allergens": []},
-    {"slug": "cappuccino", "category": "coffee", "name": "Cappuccino", "priceCents": 250, "description": "Espresso with steamed milk and thick foam.", "ingredients": ["coffee", "milk"], "allergens": ["milk"]},
-    {"slug": "cafe-latte", "category": "coffee", "name": "Café Latte", "priceCents": 250, "description": "Espresso with plenty of silky milk.", "ingredients": ["coffee", "milk"], "allergens": ["milk"]},
+    {"slug": "espresso", "category": "coffee", "name": "Espresso", "priceCents": 150, "description": "A short, strong shot with a smooth finish.", "ingredients": ["coffee"], "allergens": [], "image": "/images/espresso.jpg"},
+    {"slug": "americano", "category": "coffee", "name": "Americano", "priceCents": 175, "description": "Espresso with water, clean and simple.", "ingredients": ["coffee", "water"], "allergens": [], "image": "/images/americano.jpg"},
+    {"slug": "cappuccino", "category": "coffee", "name": "Cappuccino", "priceCents": 250, "description": "Espresso with steamed milk and thick foam.", "ingredients": ["coffee", "milk"], "allergens": ["milk"], "image": "/images/cappuccino.jpg"},
+    {"slug": "cafe-latte", "category": "coffee", "name": "Café Latte", "priceCents": 250, "description": "Espresso with plenty of silky milk.", "ingredients": ["coffee", "milk"], "allergens": ["milk"], "image": "/images/cafe-latte.jpg"},
     {"slug": "iced-milk-coffee", "category": "coffee", "name": "Iced Milk Coffee", "priceCents": 225, "description": "Strong coffee over ice with sweet condensed milk.", "ingredients": ["coffee", "condensed milk", "ice"], "allergens": ["milk"], "featuredRank": 2, "image": "/images/iced-milk-coffee.jpg"},
     {"slug": "caramel-latte", "category": "coffee", "name": "Caramel Latte", "priceCents": 295, "description": "A creamy latte with buttery caramel.", "ingredients": ["coffee", "milk", "caramel sauce (sugar, cream, butter)"], "allergens": ["milk"]},
     {"slug": "mocha", "category": "coffee", "name": "Mocha", "priceCents": 295, "description": "Espresso, milk and dark chocolate.", "ingredients": ["coffee", "milk", "cocoa", "sugar"], "allergens": ["milk"]},
