@@ -15,6 +15,7 @@ export function createLimit(limit: number, windowMs: number) {
   };
 }
 
+/** shortcut: a visitor can fake this header, use a host that sets it itself (Vercel does) before the site goes online. */
 export function visitorAddress(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }

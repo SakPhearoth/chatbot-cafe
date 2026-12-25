@@ -116,6 +116,12 @@ test("someone with an account who isn’t a manager is signed out again", async 
   expect(jar.size).toBe(0);
 });
 
+test("an oversized request is refused before it reaches Supabase", async () => {
+  const response = await send("POST", { email: "manager@test.dev", password: "right", padding: "a".repeat(100_000) });
+  expect(response.status).toBe(400);
+  expect(requests).not.toHaveBeenCalled();
+});
+
 test.each(["http://evil.test", "null", "http://cafe.test.evil.test"])("a request from %s never reaches Supabase", async (origin) => {
   expect((await send("POST", { email: "manager@test.dev", password: "right" }, origin)).status).toBe(403);
   expect(requests).not.toHaveBeenCalled();
